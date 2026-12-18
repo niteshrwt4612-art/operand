@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPERAND - Live Flipkart & Amazon India Price Comparison</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .deal-card-hover {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .deal-card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      border-color: #93c5fd;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out both;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Banner -->
+  <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[11000] pointer-events-none hidden"></div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-[1400px] mx-auto px-3 sm:px-6">
+      <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Brand Logo (Click -> Home) -->
+        <button type="button" onclick="goToHomePage()" class="flex items-center gap-2.5 text-left shrink-0 cursor-pointer">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="opGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563EB" />
+                <stop offset="1" stop-color="#0EA5E9" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#opGrad)" />
+            <path d="M44 15C38 11 28 11 21 16C14 21 12 31 15 39C18 47 26 52 35 51C43 50 49 44 50 36C51 29 46 23 39 22C33 21 27 25 26 31C25 36 29 40 34 40C38 40 41 37 41 33C41 30 38 28 35 28" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="43.5" cy="16.5" r="2" fill="#FFFFFF" />
+          </svg>
+          <div>
+            <div class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">OPERAND</div>
+            <div class="text-[10px] font-semibold text-slate-500 hidden sm:block">Flipkart &amp; Amazon.in</div>
+          </div>
+        </button>
+
+        <!-- Action Buttons -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="goToHomePage()" id="nav-home" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer shrink-0">Home</button>
+          <button type="button" onclick="toggleSearchBox()" id="nav-search-toggle" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shrink-0">🔍 Search</button>
+          <button type="button" onclick="setActiveTab('about')" id="nav-about" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 cursor-pointer shrink-0">About Us</button>
+          <button type="button" onclick="setActiveTab('orders')" id="nav-orders" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 cursor-pointer shrink-0">My Orders (<span id="orders-count">0</span>)</button>
+          <button type="button" onclick="setActiveTab('saved')" id="nav-saved" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 cursor-pointer shrink-0">Saved (<span id="saved-count">0</span>)</button>
+          <button type="button" onclick="setActiveTab('cart')" id="nav-cart" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 cursor-pointer shrink-0">Cart (<span id="cart-count">0</span>)</button>
+          <button type="button" onclick="openAuthModal()" id="nav-login" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shrink-0">Login</button>
+        </nav>
+      </div>
+
+      <!-- Search Box Row (Dark Theme, hidden by default) -->
+      <div id="search-box-row" class="hidden pb-3 animate-fade-up">
+        <form onsubmit="handleSearchSubmit(event)" class="flex items-center gap-2 bg-slate-900 border border-slate-700 focus-within:border-sky-400 rounded-2xl px-3 py-1.5 shadow-lg transition-all">
+          <span class="text-slate-400 text-sm">🔍</span>
+          <input
+            id="global-search-input"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="Search iPhone 18, Shoes, Laptop, Book, TV, Serum..."
+            class="w-full bg-transparent text-xs sm:text-sm font-semibold text-white placeholder-slate-400 focus:outline-none"
+          />
+          <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden text-xs font-bold text-slate-400 hover:text-white px-2 cursor-pointer">✕</button>
+          <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold cursor-pointer shrink-0">Search</button>
+          <button type="button" onclick="toggleSearchBox(false)" class="px-2 py-1 text-xs font-bold text-slate-300 hover:text-white cursor-pointer" title="Hide Search">Hide</button>
+        </form>
+      </div>
+
+      <!-- Horizontal Categories Strip -->
+      <div id="horizontal-categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="main-workspace" class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-3 space-y-3.5"></main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-5 px-4 text-center text-xs text-slate-500">
+    <strong class="text-slate-900">OPERAND</strong> by <strong class="text-blue-700">BETA X</strong> • Live Flipkart &amp; Amazon India Price Comparison • Developed by <strong class="text-slate-800">Nitesh Rawat</strong>
+  </footer>
+
+  <!-- Product Detail & Similar Products Modal -->
+  <div id="product-detail-modal" onclick="if(event.target === this) closeModal('product-detail-modal')" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto" style="z-index: 10000;"></div>
+
+  <!-- Login Modal -->
+  <div id="auth-modal" onclick="if(event.target === this) closeModal('auth-modal')" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="z-index: 10001;"></div>
+
+  <!-- Floating OPERAND Robo Chatbot (Shifted Higher Up) -->
+  <div id="floating-robo-root" class="fixed bottom-20 right-5 z-[9990] flex flex-col items-end gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CATEGORIES
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'all', label: 'All Deals', emoji: '✨' },
+      { id: 'electronics', label: 'Electronics', emoji: '📱' },
+      { id: 'fashion', label: 'Fashion', emoji: '👕' },
+      { id: 'beauty', label: 'Beauty', emoji: '💄' },
+      { id: 'toys', label: 'Toys & Gaming', emoji: '🎮' },
+      { id: 'food', label: 'Grocery & Food', emoji: '🛒' },
+      { id: 'sports', label: 'Sports', emoji: '🏸' },
+      { id: 'books', label: 'Books', emoji: '📚' },
+      { id: 'home', label: 'Home & Furniture', emoji: '🏠' },
+    ];
+
+    // =========================================================================
+    // 2. VERIFIED PRODUCT CATALOG (FLIPKART & AMAZON INDIA)
+    // =========================================================================
+    const VERIFIED_MARKETPLACE_CATALOG = [
+      // --- ELECTRONICS (INCLUDING APPLE SHOWCASE) ---
+      {
+        id: 'FK-IP18-256',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IPHONE-18-256',
+        title: 'Apple iPhone 18 (Obsidian Black, 256 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '256 GB',
+        color: 'Obsidian Black',
+        sellingPrice: 149900,
+        mrp: 159900,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+iPhone+18+256GB',
+        imageUrl: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" OLED 120Hz', Chip: 'A20 Bionic', Camera: '48MP Dual Fusion' }
+      },
+      {
+        id: 'AMZ-IP18-128-SIL',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'IPHONE-18-128-SILVER',
+        title: 'Apple iPhone 18 (Glacier Silver, 128 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '128 GB',
+        color: 'Glacier Silver',
+        sellingPrice: 139900,
+        mrp: 149900,
+        rating: 4.8,
+        productUrl: 'https://www.amazon.in/s?k=Apple+iPhone+18+128GB+Silver',
+        imageUrl: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" OLED 120Hz', Chip: 'A20 Bionic', Camera: '48MP Dual Fusion' }
+      },
+      {
+        id: 'FK-IP18-128-BLK',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IPHONE-18-128-BLACK',
+        title: 'Apple iPhone 18 (Obsidian Black, 128 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '128 GB',
+        color: 'Obsidian Black',
+        sellingPrice: 139499,
+        mrp: 149900,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+iPhone+18+128GB+Black',
+        imageUrl: 'https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" OLED 120Hz', Chip: 'A20 Bionic', Camera: '48MP Dual Fusion' }
+      },
+      {
+        id: 'AMZ-IP18-256-BLU',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'IPHONE-18-256-BLUE',
+        title: 'Apple iPhone 18 (Deep Blue, 256 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '256 GB',
+        color: 'Deep Blue',
+        sellingPrice: 149490,
+        mrp: 159900,
+        rating: 4.9,
+        productUrl: 'https://www.amazon.in/s?k=Apple+iPhone+18+256GB+Blue',
+        imageUrl: 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" OLED 120Hz', Chip: 'A20 Bionic', Camera: '48MP Dual Fusion' }
+      },
+      {
+        id: 'FK-IP18-512-TIT',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IPHONE-18-512-TITANIUM',
+        title: 'Apple iPhone 18 (Desert Titanium, 512 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '512 GB',
+        color: 'Desert Titanium',
+        sellingPrice: 169900,
+        mrp: 179900,
+        rating: 4.9,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+iPhone+18+512GB+Desert+Titanium',
+        imageUrl: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80&v=512dt',
+        specs: { Display: '6.3" ProMotion OLED', Chip: 'A20 Pro', Camera: '48MP Triple Fusion' }
+      },
+      {
+        id: 'AMZ-IP18-512-ROSE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'IPHONE-18-512-ROSE',
+        title: 'Apple iPhone 18 (Rose Gold, 512 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '512 GB',
+        color: 'Rose Gold',
+        sellingPrice: 170490,
+        mrp: 179900,
+        rating: 4.8,
+        productUrl: 'https://www.amazon.in/s?k=Apple+iPhone+18+512GB+Rose+Gold',
+        imageUrl: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" ProMotion OLED', Chip: 'A20 Pro', Camera: '48MP Triple Fusion' }
+      },
+      {
+        id: 'FK-IP18-512-GRN',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IPHONE-18-512-GREEN',
+        title: 'Apple iPhone 18 (Emerald Green, 512 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '512 GB',
+        color: 'Emerald Green',
+        sellingPrice: 169499,
+        mrp: 179900,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+iPhone+18+512GB+Green',
+        imageUrl: 'https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" ProMotion OLED', Chip: 'A20 Pro', Camera: '48MP Triple Fusion' }
+      },
+      {
+        id: 'AMZ-IP18-1TB-NAT',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'IPHONE-18-1TB-NATURAL',
+        title: 'Apple iPhone 18 Pro (Natural Titanium, 1 TB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '1 TB',
+        color: 'Natural Titanium',
+        sellingPrice: 189900,
+        mrp: 199900,
+        rating: 4.9,
+        productUrl: 'https://www.amazon.in/s?k=Apple+iPhone+18+Pro+1TB+Natural+Titanium',
+        imageUrl: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80&v=1tbnt',
+        specs: { Display: '6.3" ProMotion XDR', Chip: 'A20 Pro', Camera: '48MP + 5x Telephoto' }
+      },
+      {
+        id: 'FK-IP18-1TB-PUR',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IPHONE-18-1TB-PURPLE',
+        title: 'Apple iPhone 18 Pro (Cosmic Purple, 1 TB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '1 TB',
+        color: 'Cosmic Purple',
+        sellingPrice: 188999,
+        mrp: 199900,
+        rating: 4.9,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+iPhone+18+Pro+1TB+Purple',
+        imageUrl: 'https://images.unsplash.com/photo-1663499482523-1c0c1bae4ce1?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.3" ProMotion XDR', Chip: 'A20 Pro', Camera: '48MP + 5x Telephoto' }
+      },
+      {
+        id: 'AMZ-IP18-2TB-COP',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'IPHONE-18-2TB-COPPER',
+        title: 'Apple iPhone 18 Pro Max (Sunset Copper, 2 TB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '2 TB',
+        color: 'Sunset Copper',
+        sellingPrice: 219900,
+        mrp: 229900,
+        rating: 5.0,
+        productUrl: 'https://www.amazon.in/s?k=Apple+iPhone+18+Pro+Max+2TB',
+        imageUrl: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.9" ProMotion XDR', Chip: 'A20 Pro', Camera: '48MP Quad + 5x Zoom' }
+      },
+      {
+        id: 'FK-IP18-2TB-GRY',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IPHONE-18-2TB-GRAY',
+        title: 'Apple iPhone 18 Pro Max (Midnight Gray, 2 TB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '2 TB',
+        color: 'Midnight Gray',
+        sellingPrice: 218999,
+        mrp: 229900,
+        rating: 5.0,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+iPhone+18+Pro+Max+2TB+Gray',
+        imageUrl: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.9" ProMotion XDR', Chip: 'A20 Pro', Camera: '48MP Quad + 5x Zoom' }
+      },
+      {
+        id: 'FK-AWU2-TIT',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'APPLE-WATCH-ULTRA-2',
+        title: 'Apple Watch Ultra 2 GPS + Cellular 49mm Titanium',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '64 GB',
+        color: 'Natural Titanium',
+        sellingPrice: 82999,
+        mrp: 89900,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+Watch+Ultra+2',
+        imageUrl: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=600&q=80',
+        specs: { Case: '49mm Titanium', Display: '3000 nits Retina', Battery: '36 Hours' }
+      },
+      {
+        id: 'AMZ-MBA-M4',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'APPLE-MACBOOK-AIR-M4',
+        title: 'Apple MacBook Air 15-inch (M4 Chip, 16GB RAM, 512GB SSD)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '512 GB SSD',
+        color: 'Midnight',
+        sellingPrice: 134900,
+        mrp: 149900,
+        rating: 4.9,
+        productUrl: 'https://www.amazon.in/s?k=Apple+MacBook+Air+M4+15+inch',
+        imageUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '15.3" Liquid Retina', Chip: 'Apple M4', Battery: '18 Hours' }
+      },
+      {
+        id: 'FK-AIRPODS-PRO3',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'APPLE-AIRPODS-PRO-3',
+        title: 'Apple AirPods Pro (3rd Generation) with MagSafe USB-C',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: 'USB-C Case',
+        color: 'White',
+        sellingPrice: 24900,
+        mrp: 27900,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+AirPods+Pro+3',
+        imageUrl: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=600&q=80',
+        specs: { Chip: 'H3 Audio', ANC: 'Active Noise Cancellation', Battery: '30 Hours w/ Case' }
+      },
+      {
+        id: 'AMZ-IPAD-PRO',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'APPLE-IPAD-PRO-M4',
+        title: 'Apple iPad Pro 13-inch Ultra Retina XDR (M4, 256 GB)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '256 GB',
+        color: 'Space Black',
+        sellingPrice: 124900,
+        mrp: 129900,
+        rating: 4.9,
+        productUrl: 'https://www.amazon.in/s?k=Apple+iPad+Pro+13+inch+M4',
+        imageUrl: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '13" Tandem OLED', Chip: 'Apple M4', Thickness: '5.1 mm' }
+      },
+      {
+        id: 'FK-S26U-256',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SAMSUNG-S26-ULTRA',
+        title: 'Samsung Galaxy S26 Ultra 5G (Titanium Gray, 256 GB)',
+        brand: 'Samsung',
+        category: 'electronics',
+        storage: '256 GB',
+        color: 'Titanium Gray',
+        sellingPrice: 126499,
+        mrp: 134999,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Samsung+Galaxy+S26+Ultra',
+        imageUrl: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.9" QHD+ AMOLED', Chip: 'Snapdragon 8 Elite', Camera: '200MP Quad' }
+      },
+      {
+        id: 'AMZ-S26U-256',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'SAMSUNG-S26-ULTRA',
+        title: 'Samsung Galaxy S26 Ultra 5G AI Smartphone (256GB)',
+        brand: 'Samsung',
+        category: 'electronics',
+        storage: '256 GB',
+        color: 'Titanium Gray',
+        sellingPrice: 125999,
+        mrp: 134999,
+        rating: 4.8,
+        productUrl: 'https://www.amazon.in/s?k=Samsung+Galaxy+S26+Ultra',
+        imageUrl: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '6.9" QHD+ AMOLED', Chip: 'Snapdragon 8 Elite', Camera: '200MP Quad' }
+      },
+      {
+        id: 'FK-LGC4-55',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'LG-C4-55-OLED',
+        title: 'LG C4 55-inch 4K OLED evo Smart TV (OLED55C4PSA)',
+        brand: 'LG',
+        category: 'electronics',
+        storage: '55 Inch',
+        color: 'Black',
+        sellingPrice: 119990,
+        mrp: 169990,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=LG+C4+55+inch+OLED+TV',
+        imageUrl: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80',
+        specs: { Panel: '55" 4K OLED evo 144Hz', Audio: '40W Dolby Atmos', OS: 'webOS 24' }
+      },
+      {
+        id: 'AMZ-LGC4-55',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'LG-C4-55-OLED',
+        title: 'LG 139 cm (55 inches) C4 Series 4K Smart OLED TV',
+        brand: 'LG',
+        category: 'electronics',
+        storage: '55 Inch',
+        color: 'Black',
+        sellingPrice: 118990,
+        mrp: 169990,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=LG+C4+55+inch+OLED+TV',
+        imageUrl: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80',
+        specs: { Panel: '55" 4K OLED evo 144Hz', Audio: '40W Dolby Atmos', OS: 'webOS 24' }
+      },
+      {
+        id: 'FK-SONY-XM5',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SONY-WH1000XM5',
+        title: 'Sony WH-1000XM5 Active Noise Cancelling Headphones',
+        brand: 'Sony',
+        category: 'electronics',
+        storage: '30H Battery',
+        color: 'Midnight Blue',
+        sellingPrice: 24990,
+        mrp: 34990,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Sony+WH-1000XM5',
+        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        specs: { Driver: '30mm Carbon Fiber', ANC: 'Dual Processor V1 + QN1', Battery: '30 Hours' }
+      },
+      {
+        id: 'AMZ-SONY-XM5',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'SONY-WH1000XM5',
+        title: 'Sony WH-1000XM5 Wireless ANC Over-Ear Headphones',
+        brand: 'Sony',
+        category: 'electronics',
+        storage: '30H Battery',
+        color: 'Midnight Blue',
+        sellingPrice: 25490,
+        mrp: 34990,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Sony+WH-1000XM5',
+        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        specs: { Driver: '30mm Carbon Fiber', ANC: 'Dual Processor V1 + QN1', Battery: '30 Hours' }
+      },
+      {
+        id: 'AMZ-CANON-R6',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'CANON-EOS-R6-M2',
+        title: 'Canon EOS R6 Mark II 24.2MP Mirrorless Camera Body',
+        brand: 'Canon',
+        category: 'electronics',
+        storage: 'Body Only',
+        color: 'Black',
+        sellingPrice: 186490,
+        mrp: 215995,
+        rating: 4.9,
+        productUrl: 'https://www.amazon.in/s?k=Canon+EOS+R6+Mark+II',
+        imageUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+        specs: { Sensor: '24.2MP Full-Frame', Burst: '40 fps', Video: '4K 60p' }
+      },
+      {
+        id: 'FK-SMART-SPEAKER',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SMART-VOICE-SPEAKER',
+        title: 'Apple HomePod Mini with Siri Voice Assistant (Space Gray)',
+        brand: 'Apple',
+        category: 'electronics',
+        storage: '360° Audio',
+        color: 'Space Gray',
+        sellingPrice: 9490,
+        mrp: 10900,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Apple+HomePod+Mini+Siri',
+        imageUrl: 'https://images.unsplash.com/photo-1543512214-318c7553f230?auto=format&fit=crop&w=600&q=80',
+        specs: { Assistant: 'Siri Built-in', Sound: '360-degree audio', Connectivity: 'Wi-Fi & AirPlay' }
+      },
+      {
+        id: 'AMZ-GARMIN-WATCH',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'GARMIN-SMART-WATCH',
+        title: 'NoiseFit Halo AMOLED Smartwatch (Metal Strap, Bluetooth Calling)',
+        brand: 'Noise',
+        category: 'electronics',
+        storage: '1.43" AMOLED',
+        color: 'Vintage Brown',
+        sellingPrice: 2999,
+        mrp: 7999,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=NoiseFit+Halo+Smartwatch',
+        imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+        specs: { Display: '1.43" Round AMOLED', Calling: 'Bluetooth v5.3', Battery: '7 Days' }
+      },
+      {
+        id: 'FK-SPLIT-AC',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'DAIKIN-1.5T-AC',
+        title: 'Daikin 1.5 Ton 5 Star Inverter Split AC (Copper, PM 2.5 Filter)',
+        brand: 'Daikin',
+        category: 'electronics',
+        storage: '1.5 Ton 5★',
+        color: 'Pure White',
+        sellingPrice: 44490,
+        mrp: 67200,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Daikin+1.5+Ton+5+Star+Split+AC',
+        imageUrl: 'https://images.unsplash.com/photo-1585338107529-13afc5f02586?auto=format&fit=crop&w=600&q=80',
+        specs: { Capacity: '1.5 Ton Inverter', Rating: '5 Star BEE', Condenser: '100% Copper' }
+      },
+      {
+        id: 'AMZ-WIRELESS-MOUSE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'LOGITECH-MX-MASTER-3S',
+        title: 'Logitech MX Master 3S Wireless Performance Mouse (8K DPI)',
+        brand: 'Logitech',
+        category: 'electronics',
+        storage: 'Wireless USB-C',
+        color: 'Graphite',
+        sellingPrice: 8495,
+        mrp: 12495,
+        rating: 4.8,
+        productUrl: 'https://www.amazon.in/s?k=Logitech+MX+Master+3S+Mouse',
+        imageUrl: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80',
+        specs: { Sensor: '8000 DPI Darkfield', Scroll: 'MagSpeed Wheel', Battery: '70 Days' }
+      },
+
+      // --- FASHION (CLOTHES, SHIRT, T-SHIRT, SHOES, CAP, BELT, JEANS, JACKET) ---
+      {
+        id: 'FK-USPA-SHIRT',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'USPA-OXFORD-SHIRT',
+        title: 'U.S. Polo Assn. Men Slim Fit Cotton Shirt',
+        brand: 'U.S. Polo',
+        category: 'fashion',
+        storage: 'Size L',
+        color: 'Sky Blue',
+        sellingPrice: 1299,
+        mrp: 2499,
+        rating: 4.4,
+        productUrl: 'https://www.flipkart.com/search?q=US+Polo+Cotton+Shirt',
+        imageUrl: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=80',
+        specs: { Fabric: '100% Cotton', Fit: 'Slim Fit', Sleeve: 'Full Sleeve' }
+      },
+      {
+        id: 'AMZ-TSHIRT-CREW',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'CLASSIC-CREW-TSHIRT',
+        title: 'Classic Crew Neck Pure Cotton T-Shirt (Half Sleeve)',
+        brand: 'Puma',
+        category: 'fashion',
+        storage: 'Size M',
+        color: 'White',
+        sellingPrice: 699,
+        mrp: 1299,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Mens+Crew+Neck+Cotton+T-Shirt',
+        imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80',
+        specs: { Fabric: 'Combed Cotton', Fit: 'Regular', Neck: 'Round Crew Neck' }
+      },
+      {
+        id: 'FK-NIKE-AM270',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'NIKE-AIR-MAX-270',
+        title: 'Nike Air Max 270 Running & Lifestyle Shoes (UK 9)',
+        brand: 'Nike',
+        category: 'fashion',
+        storage: 'UK 9',
+        color: 'Red / White',
+        sellingPrice: 10995,
+        mrp: 13995,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Nike+Air+Max+270',
+        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+        specs: { Cushioning: '270 Max Air Unit', Upper: 'Knit Mesh', Fit: 'Regular' }
+      },
+      {
+        id: 'AMZ-NIKE-AM270',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'NIKE-AIR-MAX-270',
+        title: 'Nike Mens Air Max 270 Running Shoes (UK 9)',
+        brand: 'Nike',
+        category: 'fashion',
+        storage: 'UK 9',
+        color: 'Red / White',
+        sellingPrice: 10795,
+        mrp: 13995,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Nike+Air+Max+270',
+        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+        specs: { Cushioning: '270 Max Air Unit', Upper: 'Knit Mesh', Fit: 'Regular' }
+      },
+      {
+        id: 'FK-CAP-TWILL',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'BASEBALL-CAP-TWILL',
+        title: 'Adjustable Cotton Twill Baseball Cap (Unisex)',
+        brand: 'Adidas',
+        category: 'fashion',
+        storage: 'Free Size',
+        color: 'Classic Black',
+        sellingPrice: 599,
+        mrp: 1199,
+        rating: 4.4,
+        productUrl: 'https://www.flipkart.com/search?q=Baseball+Cap+Cotton+Twill',
+        imageUrl: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Cotton Twill', Closure: 'Adjustable Strap', Fit: 'Free Size' }
+      },
+      {
+        id: 'AMZ-BELT-LEATHER',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'GENUINE-LEATHER-BELT',
+        title: 'Men Genuine Leather Formal & Casual Belt (Buckle)',
+        brand: 'Woodland',
+        category: 'fashion',
+        storage: '34 Inch',
+        color: 'Dark Brown',
+        sellingPrice: 849,
+        mrp: 1699,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Genuine+Leather+Belt+Men',
+        imageUrl: 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Full-Grain Leather', Width: '35 mm', Buckle: 'Alloy Pin' }
+      },
+      {
+        id: 'FK-JEANS-SLIM',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SLIM-FIT-DENIM-JEANS',
+        title: "Levi's Men 511 Slim Fit Stretch Denim Jeans",
+        brand: "Levi's",
+        category: 'fashion',
+        storage: 'Size 32',
+        color: 'Indigo Blue',
+        sellingPrice: 2199,
+        mrp: 3599,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Levis+511+Slim+Fit+Jeans',
+        imageUrl: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80',
+        specs: { Fabric: 'Cotton Elastane', Fit: 'Slim Fit', Rise: 'Mid Rise' }
+      },
+      {
+        id: 'AMZ-DENIM-JACKET',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'CASUAL-DENIM-JACKET',
+        title: 'Men Casual Classic Washed Denim Jacket',
+        brand: 'Wrangler',
+        category: 'fashion',
+        storage: 'Size L',
+        color: 'Vintage Blue',
+        sellingPrice: 2499,
+        mrp: 4299,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Mens+Denim+Jacket',
+        imageUrl: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=600&q=80',
+        specs: { Fabric: '100% Denim Cotton', Pockets: '4 Pockets', Style: 'Button Front' }
+      },
+      {
+        id: 'FK-JOGGERS-COTTON',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'MENS-COTTON-JOGGERS',
+        title: 'Men Solid Cotton Blend Track Pants / Joggers',
+        brand: 'HRX',
+        category: 'fashion',
+        storage: 'Size L',
+        color: 'Charcoal Gray',
+        sellingPrice: 799,
+        mrp: 1599,
+        rating: 4.3,
+        productUrl: 'https://www.flipkart.com/search?q=Mens+Cotton+Joggers+Track+Pants',
+        imageUrl: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=600&q=80',
+        specs: { Fabric: 'French Terry Cotton', Waist: 'Elastic Drawstring', Fit: 'Tapered' }
+      },
+      {
+        id: 'AMZ-SUNGLASSES-AV',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'AVIATOR-SUNGLASSES',
+        title: 'UV400 Polarized Classic Aviator Sunglasses',
+        brand: 'Vincent Chase',
+        category: 'fashion',
+        storage: 'Free Size',
+        color: 'Gold / Green',
+        sellingPrice: 999,
+        mrp: 1999,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Polarized+Aviator+Sunglasses',
+        imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80',
+        specs: { Lens: 'UV400 Polarized', Frame: 'Metal Alloy', Style: 'Aviator' }
+      },
+      {
+        id: 'FK-LEATHER-WALLET',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SLIM-LEATHER-WALLET',
+        title: 'Men Genuine Leather Bi-Fold RFID Wallet',
+        brand: 'WildHorn',
+        category: 'fashion',
+        storage: '8 Card Slots',
+        color: 'Tan Brown',
+        sellingPrice: 499,
+        mrp: 1299,
+        rating: 4.4,
+        productUrl: 'https://www.flipkart.com/search?q=Mens+Leather+Wallet+RFID',
+        imageUrl: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Genuine Leather', Security: 'RFID Blocking', Slots: '8 Cards + Coin Pocket' }
+      },
+
+      // --- BEAUTY (FACE WASH, BODY WASH, HAND WASH, SERUM, MOISTURIZER, SHAMPOO, SUNSCREEN, ALOE, PERFUME, LIP BALM) ---
+      {
+        id: 'FK-HAND-WASH',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'DETTOL-SKINCARE-HANDWASH',
+        title: 'Dettol Skincare Liquid Hand Wash Pump (750ml)',
+        brand: 'Dettol',
+        category: 'beauty',
+        storage: '750 ml',
+        color: 'Soft Pink',
+        sellingPrice: 179,
+        mrp: 249,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Dettol+Liquid+Hand+Wash',
+        imageUrl: 'https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?auto=format&fit=crop&w=600&q=80',
+        specs: { Protection: '99.9% Germ Shield', Volume: '750 ml', Dispenser: 'Pump' }
+      },
+      {
+        id: 'FK-GARNIER-VITC',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'GARNIER-VITC-SERUM',
+        title: 'Garnier Bright Complete Vitamin C Booster Serum (30ml)',
+        brand: 'Garnier',
+        category: 'beauty',
+        storage: '30 ml',
+        color: 'Clear',
+        sellingPrice: 299,
+        mrp: 549,
+        rating: 4.3,
+        productUrl: 'https://www.flipkart.com/search?q=Garnier+Vitamin+C+Serum',
+        imageUrl: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
+        specs: { Volume: '30 ml', Active: 'Vitamin C + Yuzu Lemon', SkinType: 'All' }
+      },
+      {
+        id: 'AMZ-MOISTURIZER',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'HYDRATING-FACE-MOISTURIZER',
+        title: 'Hydrating Daily Face Moisturizer Cream (100ml)',
+        brand: 'Cetaphil',
+        category: 'beauty',
+        storage: '100 ml',
+        color: 'White',
+        sellingPrice: 449,
+        mrp: 599,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Cetaphil+Daily+Moisturizer',
+        imageUrl: 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=600&q=80',
+        specs: { Volume: '100 ml', Finish: 'Non-Greasy', Fragrance: 'Free' }
+      },
+      {
+        id: 'FK-SHAMPOO-KERATIN',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'KERATIN-SMOOTH-SHAMPOO',
+        title: 'TRESemmé Keratin Smooth Argan Oil Shampoo (580ml)',
+        brand: 'TRESemmé',
+        category: 'beauty',
+        storage: '580 ml',
+        color: 'Maroon Bottle',
+        sellingPrice: 399,
+        mrp: 650,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=TRESemme+Keratin+Smooth+Shampoo',
+        imageUrl: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=600&q=80',
+        specs: { Volume: '580 ml', HairType: 'Frizzy / Dry', Active: 'Keratin + Argan' }
+      },
+      {
+        id: 'AMZ-SUNSCREEN-SPF50',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'MATTE-SUNSCREEN-SPF50',
+        title: 'Matte Finish Sunscreen SPF 50 PA++++ (50g)',
+        brand: 'Minimalist',
+        category: 'beauty',
+        storage: '50 g',
+        color: 'No White Cast',
+        sellingPrice: 349,
+        mrp: 399,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=SPF+50+Sunscreen+Matte',
+        imageUrl: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=600&q=80',
+        specs: { SPF: 'SPF 50 PA++++', Finish: 'Matte', Volume: '50 g' }
+      },
+      {
+        id: 'FK-ALOE-GEL',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'ALOE-VERA-SOOTHING-GEL',
+        title: 'Pure Aloe Vera Soothing Hydration Gel (300ml)',
+        brand: 'Wow Skin',
+        category: 'beauty',
+        storage: '300 ml',
+        color: 'Green',
+        sellingPrice: 249,
+        mrp: 399,
+        rating: 4.4,
+        productUrl: 'https://www.flipkart.com/search?q=Aloe+Vera+Gel+300ml',
+        imageUrl: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80',
+        specs: { Purity: '99% Aloe Vera', Volume: '300 ml', Use: 'Face & Hair' }
+      },
+      {
+        id: 'AMZ-LUXURY-PERFUME',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'BELLA-VITA-PERFUME',
+        title: 'Bella Vita Luxury Unisex Eau De Parfum (100ml)',
+        brand: 'Bella Vita',
+        category: 'beauty',
+        storage: '100 ml',
+        color: 'Amber Glass',
+        sellingPrice: 549,
+        mrp: 999,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Bella+Vita+Luxury+Perfume+100ml',
+        imageUrl: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
+        specs: { Volume: '100 ml', Longevity: '8+ Hours', Type: 'EDP Spray' }
+      },
+      {
+        id: 'FK-LIP-BALM',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'NIVEA-LIP-BALM',
+        title: 'Nivea Soft Rose Caring Lip Balm SPF 15 (4.8g)',
+        brand: 'Nivea',
+        category: 'beauty',
+        storage: '4.8 g',
+        color: 'Soft Rose',
+        sellingPrice: 149,
+        mrp: 220,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=Nivea+Lip+Balm',
+        imageUrl: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '4.8 g', Protection: '24H Moisture', Tint: 'Natural Rose' }
+      },
+
+      // --- TOYS & GAMING (12 UNIQUE ITEMS: TEDDY BEAR, KIDS BICYCLE, PS5 & SMALL TOYS) ---
+      {
+        id: 'FK-TEDDY-BEAR',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'PLUSH-TEDDY-BEAR',
+        title: 'Plush Soft Teddy Bear Stuffed Toy (3 Feet, Cute Brown)',
+        brand: 'Dimpy Stuff',
+        category: 'toys',
+        storage: '3 Feet',
+        color: 'Classic Brown',
+        sellingPrice: 699,
+        mrp: 1499,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Soft+Teddy+Bear+Toy',
+        imageUrl: 'https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=600&q=80',
+        specs: { Height: '90 cm (3 Feet)', Material: 'Washable Plush', Age: '2+ Years' }
+      },
+      {
+        id: 'AMZ-KIDS-CYCLE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'KIDS-TRICYCLE-BICYCLE',
+        title: 'Kids Tricycle & Toy Bicycle with Push Handle & Bell',
+        brand: 'R for Rabbit',
+        category: 'toys',
+        storage: 'Ages 2-5',
+        color: 'Red / Black',
+        sellingPrice: 2499,
+        mrp: 3999,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Kids+Tricycle+Bicycle+Toy',
+        imageUrl: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=600&q=80',
+        specs: { Wheels: '3 Anti-Skid EVA', Frame: 'Sturdy Steel', Extras: 'Basket & Bell' }
+      },
+      {
+        id: 'FK-KIDS-SCOOTER',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'KIDS-KICK-SCOOTER',
+        title: 'Kids Foldable 3-Wheel Kick Scooter with LED Lights',
+        brand: 'Funskool',
+        category: 'toys',
+        storage: 'Adjustable Height',
+        color: 'Blue / Black',
+        sellingPrice: 1299,
+        mrp: 2199,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Kids+3+Wheel+Kick+Scooter',
+        imageUrl: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80&v=sc',
+        specs: { Wheels: '3 LED Light-Up', MaxLoad: '50 kg', Age: '3-8 Years' }
+      },
+      {
+        id: 'AMZ-RC-CAR',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'RC-RACING-CAR',
+        title: 'High-Speed Remote Control Racing Car Toy (Rechargeable)',
+        brand: 'Hot Wheels',
+        category: 'toys',
+        storage: 'Scale 1:16',
+        color: 'Red',
+        sellingPrice: 899,
+        mrp: 1599,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Remote+Control+Racing+Car+Toy',
+        imageUrl: 'https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?auto=format&fit=crop&w=600&q=80',
+        specs: { Remote: '2.4 GHz Wireless', Battery: 'USB Rechargeable', Age: '4+ Years' }
+      },
+      {
+        id: 'FK-BUILDING-BLOCKS',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'BUILDING-BLOCKS-SET',
+        title: 'Colorful Building Blocks Constructor Toy Set (150 Pcs)',
+        brand: 'LEGO Classic',
+        category: 'toys',
+        storage: '150 Pieces',
+        color: 'Multicolor',
+        sellingPrice: 549,
+        mrp: 999,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Kids+Building+Blocks+Set',
+        imageUrl: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=600&q=80',
+        specs: { Pieces: '150 Interlocking', Material: 'Non-Toxic ABS', Age: '3+ Years' }
+      },
+      {
+        id: 'AMZ-TOY-TRAIN',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'MINI-TOY-TRAIN-SET',
+        title: 'Classic Mini Wooden & Track Toy Train Set for Kids',
+        brand: 'Funskool',
+        category: 'toys',
+        storage: 'Track Set',
+        color: 'Multicolor',
+        sellingPrice: 799,
+        mrp: 1299,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Kids+Toy+Train+Set',
+        imageUrl: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80',
+        specs: { Pieces: '18 Track & Bogies', Material: 'Safe Wood & ABS', Age: '3+ Years' }
+      },
+      {
+        id: 'FK-TOY-AIRPLANE',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'DIECAST-TOY-AIRPLANE',
+        title: 'Die-Cast Metal Pull-Back Toy Airplane Model',
+        brand: 'Centrify',
+        category: 'toys',
+        storage: '18 cm',
+        color: 'White / Blue',
+        sellingPrice: 399,
+        mrp: 799,
+        rating: 4.4,
+        productUrl: 'https://www.flipkart.com/search?q=Toy+Airplane+Kids',
+        imageUrl: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=600&q=80',
+        specs: { Action: 'Pull-Back Friction', Material: 'Die-Cast Alloy', Age: '3+ Years' }
+      },
+      {
+        id: 'AMZ-WOODEN-PUZZLE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'WOODEN-PUZZLE-BOARD',
+        title: 'Educational Wooden Alphabet & Shapes Puzzle Board',
+        brand: 'Skillmatics',
+        category: 'toys',
+        storage: 'Learning Board',
+        color: 'Natural Wood',
+        sellingPrice: 349,
+        mrp: 699,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Wooden+Puzzle+Toy+Kids',
+        imageUrl: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Smooth Plywood', Learning: 'ABC & Shapes', Age: '2-6 Years' }
+      },
+      {
+        id: 'FK-PLUSH-BUNNY',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SOFT-PLUSH-BUNNY',
+        title: 'Adorable Soft Plush Bunny Rabbit Stuffed Toy',
+        brand: 'Babique',
+        category: 'toys',
+        storage: '30 cm',
+        color: 'Cream White',
+        sellingPrice: 299,
+        mrp: 599,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Soft+Plush+Bunny+Toy',
+        imageUrl: 'https://images.unsplash.com/photo-1535295972055-1c762f4483e5?auto=format&fit=crop&w=600&q=80',
+        specs: { Height: '30 cm', Material: 'Super Soft Fleece', Washable: 'Yes' }
+      },
+      {
+        id: 'AMZ-TOY-DRUM',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'KIDS-TOY-DRUM-SET',
+        title: 'Kids Mini Toy Drum & Musical Instrument Set',
+        brand: 'Fisher-Price',
+        category: 'toys',
+        storage: '5-Piece Set',
+        color: 'Multicolor',
+        sellingPrice: 499,
+        mrp: 899,
+        rating: 4.4,
+        productUrl: 'https://www.amazon.in/s?k=Kids+Toy+Drum+Musical+Set',
+        imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80',
+        specs: { Includes: 'Drum, Sticks & Maracas', Material: 'Safe Plastic', Age: '2+ Years' }
+      },
+      // --- GROCERY & FOOD (10 UNIQUE PRODUCTS: RICE, DAL, OIL, MILK, SALT, SUGAR FIRST) ---
+      {
+        id: 'AMZ-RICE-5KG',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'INDIA-GATE-BASMATI-5KG',
+        title: 'India Gate Basmati Rice Classic (5 kg Bag)',
+        brand: 'India Gate',
+        category: 'food',
+        storage: '5 kg',
+        color: 'Long Grain',
+        sellingPrice: 999,
+        mrp: 1299,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=India+Gate+Basmati+Rice+5kg',
+        imageUrl: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '5 kg', Aged: '2 Years', Type: 'Long Grain Basmati' }
+      },
+      {
+        id: 'FK-TOOR-DAL',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'TATA-SAMPANN-TOOR-DAL-1KG',
+        title: 'Tata Sampann Unpolished Toor Dal / Arhar Dal (1 kg)',
+        brand: 'Tata Sampann',
+        category: 'food',
+        storage: '1 kg',
+        color: 'Yellow Lentil',
+        sellingPrice: 179,
+        mrp: 220,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Tata+Sampann+Toor+Dal+1kg',
+        imageUrl: 'https://images.unsplash.com/photo-1515543904379-3d757abe72e4?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '1 kg', Protein: 'High Natural Protein', Polished: 'No' }
+      },
+      {
+        id: 'FK-FORTUNE-OIL',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'FORTUNE-SUNLITE-OIL-1L',
+        title: 'Fortune Sunlite Refined Sunflower Oil (1 Litre Pouch)',
+        brand: 'Fortune',
+        category: 'food',
+        storage: '1 Litre',
+        color: 'Golden Clear',
+        sellingPrice: 135,
+        mrp: 165,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Fortune+Sunlite+Oil+1L',
+        imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80',
+        specs: { Volume: '1 Litre', Type: 'Refined Sunflower', Fortified: 'Vitamins A & D' }
+      },
+      {
+        id: 'AMZ-AMUL-MILK',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'AMUL-TAAZA-MILK-1L',
+        title: 'Amul Taaza Toned UHT Fresh Milk (1 Litre Tetra Pack)',
+        brand: 'Amul',
+        category: 'food',
+        storage: '1 Litre',
+        color: 'Milk White',
+        sellingPrice: 74,
+        mrp: 80,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Amul+Taaza+Milk+1L',
+        imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80',
+        specs: { Volume: '1 Litre', Fat: '3.0% Toned', Packaging: 'Tetra Pack' }
+      },
+      {
+        id: 'AMZ-SUGAR-1KG',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'MADHUR-PURE-SUGAR-1KG',
+        title: 'Madhur Pure & Hygienic Sulphur-Free Sugar (1 kg)',
+        brand: 'Madhur',
+        category: 'food',
+        storage: '1 kg',
+        color: 'Crystal White',
+        sellingPrice: 54,
+        mrp: 65,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Madhur+Sugar+1kg',
+        imageUrl: 'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '1 kg', Process: 'Sulphur-Free', Quality: 'Refined Crystals' }
+      },
+      {
+        id: 'AMZ-AASHIRVAAD-ATTA',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'AASHIRVAAD-ATTA-5KG',
+        title: 'Aashirvaad Shudh Chakki Whole Wheat Atta (5 kg)',
+        brand: 'Aashirvaad',
+        category: 'food',
+        storage: '5 kg',
+        color: 'Whole Wheat',
+        sellingPrice: 245,
+        mrp: 295,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Aashirvaad+Atta+5kg',
+        imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '5 kg', Grain: '100% Whole Wheat', ZeroMaida: 'Yes' }
+      },
+      {
+        id: 'FK-TATA-TEA',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'TATA-TEA-GOLD-500G',
+        title: 'Tata Tea Gold Assam Tea Leaves (500g Pack)',
+        brand: 'Tata Tea',
+        category: 'food',
+        storage: '500 g',
+        color: 'Rich Amber',
+        sellingPrice: 289,
+        mrp: 350,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Tata+Tea+Gold+500g',
+        imageUrl: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '500 g', Blend: '15% Long Leaf', Origin: 'Assam' }
+      },
+      {
+        id: 'AMZ-ORGANIC-HONEY',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'ORGANIC-RAW-HONEY-500G',
+        title: 'Organic Raw Unprocessed Multifloral Honey (500g Jar)',
+        brand: 'Dabur Organic',
+        category: 'food',
+        storage: '500 g',
+        color: 'Raw Gold',
+        sellingPrice: 299,
+        mrp: 425,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Organic+Raw+Honey+500g',
+        imageUrl: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '500 g', Type: 'Raw Unheated', AddedSugar: 'Zero' }
+      },
+      {
+        id: 'FK-ALMONDS-500G',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'CALIFORNIA-ALMONDS-500G',
+        title: 'Premium California Almonds / Badam (500g Pouch)',
+        brand: 'Happilo',
+        category: 'food',
+        storage: '500 g',
+        color: 'Natural Nut',
+        sellingPrice: 449,
+        mrp: 699,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=California+Almonds+500g',
+        imageUrl: 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '500 g', Origin: 'California', Grade: '100% Natural' }
+      },
+      {
+        id: 'AMZ-OATS-1KG',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'WHOLE-WHEAT-OATS-1KG',
+        title: 'Quaker Whole Grain Rolled Oats (1 kg Family Pack)',
+        brand: 'Quaker',
+        category: 'food',
+        storage: '1 kg',
+        color: 'Rolled Grain',
+        sellingPrice: 189,
+        mrp: 249,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Quaker+Oats+1kg',
+        imageUrl: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '1 kg', Fiber: 'High Soluble', PrepTime: '3 Minutes' }
+      },
+      {
+        id: 'FK-OLIVE-OIL',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'EXTRA-VIRGIN-OLIVE-OIL-500ML',
+        title: 'Borges Extra Virgin Olive Oil (500ml Glass Bottle)',
+        brand: 'Borges',
+        category: 'food',
+        storage: '500 ml',
+        color: 'Emerald Gold',
+        sellingPrice: 649,
+        mrp: 899,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Borges+Extra+Virgin+Olive+Oil+500ml',
+        imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80&v=ev',
+        specs: { Volume: '500 ml', Pressing: 'Cold Pressed', IdealFor: 'Salads & Cooking' }
+      },
+
+      // --- HOME & FURNITURE (10 UNIQUE ITEMS) ---
+      {
+        id: 'AMZ-DYSON-V15',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'DYSON-V15-DETECT',
+        title: 'Dyson V15 Detect Extra Cordless Vacuum Cleaner',
+        brand: 'Dyson',
+        category: 'home',
+        storage: '60 Min Run',
+        color: 'Yellow / Nickel',
+        sellingPrice: 57900,
+        mrp: 65900,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Dyson+V15+Detect+Extra',
+        imageUrl: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=600&q=80',
+        specs: { Suction: '240 AW', Filtration: 'HEPA', Runtime: '60 Minutes' }
+      },
+      {
+        id: 'FK-SOFA-3SEAT',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'FABRIC-3SEATER-SOFA',
+        title: 'Modern 3-Seater Fabric Living Room Sofa',
+        brand: 'Wakefit',
+        category: 'home',
+        storage: '3 Seater',
+        color: 'Slate Gray',
+        sellingPrice: 18999,
+        mrp: 29999,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=3+Seater+Fabric+Sofa',
+        imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Solid Wood + Linen', Seating: '3 Adults', Warranty: '3 Years' }
+      },
+      {
+        id: 'AMZ-WOOD-CHAIR',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'SCANDINAVIAN-ACCENT-CHAIR',
+        title: 'Scandinavian Wooden Accent Lounge Chair',
+        brand: 'IKEA',
+        category: 'home',
+        storage: 'Single Chair',
+        color: 'Natural Oak',
+        sellingPrice: 5499,
+        mrp: 8999,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Wooden+Accent+Chair',
+        imageUrl: 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Solid Birch Wood', MaxLoad: '120 kg', Assembly: 'DIY Easy' }
+      },
+      {
+        id: 'FK-DESK-LAMP',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'MINIMAL-DESK-LAMP',
+        title: 'Minimalist Warm LED Study & Table Lamp',
+        brand: 'Philips',
+        category: 'home',
+        storage: 'Warm White',
+        color: 'Matte Black',
+        sellingPrice: 1299,
+        mrp: 2199,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=LED+Desk+Lamp',
+        imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80',
+        specs: { Power: '9W LED', Modes: '3 Brightness Levels', Cord: '1.5m' }
+      },
+      {
+        id: 'AMZ-COFFEE-TABLE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'WOOD-COFFEE-TABLE',
+        title: 'Solid Sheesham Wood Center Coffee Table',
+        brand: 'Pepperfry',
+        category: 'home',
+        storage: 'Rectangular',
+        color: 'Honey Finish',
+        sellingPrice: 4999,
+        mrp: 7999,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Sheesham+Wood+Coffee+Table',
+        imageUrl: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Sheesham Wood', Finish: 'Honey Teak', Storage: 'Bottom Shelf' }
+      },
+      {
+        id: 'FK-BEDSHEET-KING',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'COTTON-KING-BEDSHEET',
+        title: '100% Pure Cotton King Size Bedsheet with 2 Pillow Covers',
+        brand: 'Bombay Dyeing',
+        category: 'home',
+        storage: 'King Size',
+        color: 'Cream White',
+        sellingPrice: 899,
+        mrp: 1799,
+        rating: 4.4,
+        productUrl: 'https://www.flipkart.com/search?q=Pure+Cotton+King+Bedsheet',
+        imageUrl: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=80',
+        specs: { Fabric: '300 TC Cotton', Size: '108 x 108 Inch', Includes: '2 Pillow Covers' }
+      },
+      {
+        id: 'AMZ-AIR-FRYER',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'DIGITAL-AIR-FRYER-4L',
+        title: 'Philips Digital Air Fryer (4.1 Litre, Rapid Air Tech)',
+        brand: 'Philips',
+        category: 'home',
+        storage: '4.1 Litre',
+        color: 'Black',
+        sellingPrice: 6499,
+        mrp: 9995,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Philips+Digital+Air+Fryer',
+        imageUrl: 'https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=600&q=80',
+        specs: { Capacity: '4.1 L', Power: '1400W', Presets: '7 Touch Menus' }
+      },
+      {
+        id: 'FK-WALL-CLOCK',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SILENT-WALL-CLOCK',
+        title: 'Silent Sweep Minimalist Analog Wall Clock (12 Inch)',
+        brand: 'Ajanta',
+        category: 'home',
+        storage: '12 Inch',
+        color: 'White / Wood',
+        sellingPrice: 449,
+        mrp: 899,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=Silent+Analog+Wall+Clock',
+        imageUrl: 'https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=600&q=80',
+        specs: { Size: '30 cm', Movement: 'Silent Quartz', Battery: '1 AA' }
+      },
+      {
+        id: 'AMZ-CERAMIC-VASE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'CERAMIC-DECOR-VASE',
+        title: 'Nordic Ceramic Flower Vase Home Decor Showpiece',
+        brand: 'Chumbak',
+        category: 'home',
+        storage: '22 cm',
+        color: 'Matte Beige',
+        sellingPrice: 699,
+        mrp: 1299,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Ceramic+Flower+Vase+Decor',
+        imageUrl: 'https://images.unsplash.com/photo-1581783898377-1c85bf937427?auto=format&fit=crop&w=600&q=80',
+        specs: { Material: 'Glazed Ceramic', Height: '22 cm', Style: 'Nordic' }
+      },
+      {
+        id: 'FK-DINNER-SET',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'CERAMIC-DINNER-SET',
+        title: 'Premium Opalware / Ceramic Dinner Set (18 Pieces)',
+        brand: 'LaOpala',
+        category: 'home',
+        storage: '18 Pieces',
+        color: 'Pure White',
+        sellingPrice: 1499,
+        mrp: 2499,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=LaOpala+Dinner+Set+18+Pieces',
+        imageUrl: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=600&q=80',
+        specs: { Pieces: '18 (6 Plates + Bowls)', Safe: 'Microwave & Dishwasher', Material: 'Opal Glass' }
+      },
+
+      // --- BOOKS (10 UNIQUE ITEMS) ---
+      {
+        id: 'AMZ-BOOK-ATOMIC',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'ATOMIC-HABITS-BOOK',
+        title: 'Atomic Habits by James Clear (Paperback Edition)',
+        brand: 'Penguin',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Standard',
+        sellingPrice: 449,
+        mrp: 799,
+        rating: 4.8,
+        productUrl: 'https://www.amazon.in/s?k=Atomic+Habits+book',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'James Clear', Pages: '320', Language: 'English' }
+      },
+      {
+        id: 'FK-BOOK-MONEY',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'PSYCHOLOGY-OF-MONEY',
+        title: 'The Psychology of Money by Morgan Housel',
+        brand: 'Jaico',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Standard',
+        sellingPrice: 289,
+        mrp: 399,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=The+Psychology+of+Money',
+        imageUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Morgan Housel', Pages: '252', Genre: 'Finance' }
+      },
+      {
+        id: 'AMZ-BOOK-DAD',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'RICH-DAD-POOR-DAD',
+        title: 'Rich Dad Poor Dad by Robert T. Kiyosaki',
+        brand: 'Plata',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Purple',
+        sellingPrice: 319,
+        mrp: 499,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=Rich+Dad+Poor+Dad',
+        imageUrl: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Robert Kiyosaki', Pages: '336', Genre: 'Personal Finance' }
+      },
+      {
+        id: 'FK-BOOK-IKIGAI',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'IKIGAI-HARDCOVER',
+        title: 'Ikigai: The Japanese Secret to a Long & Happy Life',
+        brand: 'Penguin',
+        category: 'books',
+        storage: 'Hardcover',
+        color: 'Blue',
+        sellingPrice: 349,
+        mrp: 550,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=Ikigai+Book',
+        imageUrl: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Hector Garcia', Pages: '208', Binding: 'Hardcover' }
+      },
+      {
+        id: 'AMZ-BOOK-DEEPWORK',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'DEEP-WORK-BOOK',
+        title: 'Deep Work: Rules for Focused Success by Cal Newport',
+        brand: 'Hachette',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Yellow',
+        sellingPrice: 299,
+        mrp: 399,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Deep+Work+Cal+Newport',
+        imageUrl: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Cal Newport', Pages: '304', Genre: 'Productivity' }
+      },
+      {
+        id: 'FK-BOOK-SAPIENS',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'SAPIENS-HARARI',
+        title: 'Sapiens: A Brief History of Humankind',
+        brand: 'Vintage',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'White',
+        sellingPrice: 449,
+        mrp: 699,
+        rating: 4.8,
+        productUrl: 'https://www.flipkart.com/search?q=Sapiens+Yuval+Noah+Harari',
+        imageUrl: 'https://images.unsplash.com/photo-1476275466078-4007374efbbe?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Yuval Noah Harari', Pages: '498', Genre: 'History' }
+      },
+      {
+        id: 'AMZ-BOOK-ALCHEMIST',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'THE-ALCHEMIST-BOOK',
+        title: 'The Alchemist by Paulo Coelho (Paperback)',
+        brand: 'Harper',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Orange',
+        sellingPrice: 249,
+        mrp: 399,
+        rating: 4.7,
+        productUrl: 'https://www.amazon.in/s?k=The+Alchemist+Paulo+Coelho',
+        imageUrl: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Paulo Coelho', Pages: '172', Genre: 'Fiction' }
+      },
+      {
+        id: 'FK-BOOK-ZERO',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'ZERO-TO-ONE-BOOK',
+        title: 'Zero to One: Notes on Startups by Peter Thiel',
+        brand: 'Penguin',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Blue',
+        sellingPrice: 329,
+        mrp: 499,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=Zero+to+One+Peter+Thiel',
+        imageUrl: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Peter Thiel', Pages: '224', Genre: 'Business' }
+      },
+      {
+        id: 'AMZ-BOOK-HABIT',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'POWER-OF-HABIT-BOOK',
+        title: 'The Power of Habit by Charles Duhigg',
+        brand: 'Random House',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Yellow / Black',
+        sellingPrice: 349,
+        mrp: 599,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=The+Power+of+Habit+Charles+Duhigg',
+        imageUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Charles Duhigg', Pages: '400', Genre: 'Self-Help' }
+      },
+      {
+        id: 'FK-BOOK-NOW',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'POWER-OF-NOW-BOOK',
+        title: 'The Power of Now by Eckhart Tolle',
+        brand: 'Yogi Press',
+        category: 'books',
+        storage: 'Paperback',
+        color: 'Gold',
+        sellingPrice: 279,
+        mrp: 425,
+        rating: 4.7,
+        productUrl: 'https://www.flipkart.com/search?q=The+Power+of+Now',
+        imageUrl: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=600&q=80',
+        specs: { Author: 'Eckhart Tolle', Pages: '236', Genre: 'Mindfulness' }
+      },
+
+      // --- SPORTS (10 UNIQUE ITEMS) ---
+      {
+        id: 'FK-YONEX-BAD',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'YONEX-GR303-SET',
+        title: 'Yonex GR 303 Badminton Racquet Set with Cover',
+        brand: 'Yonex',
+        category: 'sports',
+        storage: 'Full Set',
+        color: 'Red / White',
+        sellingPrice: 749,
+        mrp: 1299,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=Yonex+GR+303+Badminton',
+        imageUrl: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=600&q=80',
+        specs: { Frame: 'Aluminium', Grip: 'G4', Weight: '95g' }
+      },
+      {
+        id: 'AMZ-CRICKET-BAT',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'SG-KASHMIR-BAT',
+        title: 'SG Kashmir Willow Full Size Cricket Bat',
+        brand: 'SG',
+        category: 'sports',
+        storage: 'Short Handle',
+        color: 'Natural Wood',
+        sellingPrice: 1499,
+        mrp: 2499,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=SG+Kashmir+Willow+Cricket+Bat',
+        imageUrl: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=600&q=80',
+        specs: { Wood: 'Kashmir Willow', Weight: '1180 g', Cover: 'Included' }
+      },
+      {
+        id: 'FK-FOOTBALL-S5',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'NIVIA-FOOTBALL-S5',
+        title: 'Nivia Storm Rubber Moulded Football (Size 5)',
+        brand: 'Nivia',
+        category: 'sports',
+        storage: 'Size 5',
+        color: 'White / Blue',
+        sellingPrice: 449,
+        mrp: 749,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=Nivia+Football+Size+5',
+        imageUrl: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=600&q=80',
+        specs: { Size: 'Official Size 5', Panels: '32 Panels', Material: 'Rubber' }
+      },
+      {
+        id: 'AMZ-BASKETBALL',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'COSCO-BASKETBALL-S7',
+        title: 'Cosco Indoor/Outdoor Match Basketball (Size 7)',
+        brand: 'Cosco',
+        category: 'sports',
+        storage: 'Size 7',
+        color: 'Classic Orange',
+        sellingPrice: 649,
+        mrp: 999,
+        rating: 4.5,
+        productUrl: 'https://www.amazon.in/s?k=Cosco+Basketball+Size+7',
+        imageUrl: 'https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=600&q=80',
+        specs: { Size: '7', Surface: 'Nylon Wound', Grip: 'Deep Pebble' }
+      },
+      {
+        id: 'FK-YOGA-MAT',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'NONSLIP-YOGA-MAT',
+        title: '6mm Anti-Slip EVA Yoga & Exercise Mat with Strap',
+        brand: 'Boldfit',
+        category: 'sports',
+        storage: '6 mm',
+        color: 'Teal Blue',
+        sellingPrice: 499,
+        mrp: 999,
+        rating: 4.6,
+        productUrl: 'https://www.flipkart.com/search?q=6mm+Anti+Slip+Yoga+Mat',
+        imageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80',
+        specs: { Thickness: '6 mm', Material: 'EVA Foam', Includes: 'Carry Strap' }
+      },
+      {
+        id: 'AMZ-DUMBBELLS-PAIR',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'RUBBER-DUMBBELLS-10KG',
+        title: 'Hex Rubber Coated Gym Dumbbells Pair (5kg x 2)',
+        brand: 'Kore',
+        category: 'sports',
+        storage: '10 kg Total',
+        color: 'Black',
+        sellingPrice: 1199,
+        mrp: 1999,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Rubber+Dumbbell+Pair+5kg',
+        imageUrl: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '5 kg each', Shape: 'Hex Anti-Roll', Grip: 'Knurled' }
+      },
+      {
+        id: 'FK-TENNIS-RACKET',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'WILSON-TENNIS-RACKET',
+        title: 'Wilson Pro Alloy Lightweight Tennis Racquet',
+        brand: 'Wilson',
+        category: 'sports',
+        storage: '27 Inch',
+        color: 'Black / Red',
+        sellingPrice: 1899,
+        mrp: 2999,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=Wilson+Tennis+Racquet',
+        imageUrl: 'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=600&q=80',
+        specs: { HeadSize: '105 sq in', Weight: '285 g', Material: 'Alloy' }
+      },
+      {
+        id: 'AMZ-SKIPPING-ROPE',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'SPEED-SKIPPING-ROPE',
+        title: 'Adjustable Ball Bearing Speed Skipping Rope',
+        brand: 'Strauss',
+        category: 'sports',
+        storage: 'Adjustable',
+        color: 'Black / Green',
+        sellingPrice: 249,
+        mrp: 499,
+        rating: 4.4,
+        productUrl: 'https://www.amazon.in/s?k=Speed+Skipping+Rope',
+        imageUrl: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80',
+        specs: { Bearings: '360 Smooth', Length: 'Adjustable 3m', Handle: 'Foam Grip' }
+      },
+      {
+        id: 'FK-BOXING-GLOVES',
+        marketplace: 'FLIPKART',
+        canonicalModelId: 'PRO-BOXING-GLOVES',
+        title: 'PU Leather Padded Boxing Training Gloves (12 oz)',
+        brand: 'USI',
+        category: 'sports',
+        storage: '12 oz',
+        color: 'Red / Black',
+        sellingPrice: 899,
+        mrp: 1599,
+        rating: 4.5,
+        productUrl: 'https://www.flipkart.com/search?q=Boxing+Gloves+12+oz',
+        imageUrl: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=600&q=80',
+        specs: { Weight: '12 oz', Material: 'PU Leather', Wrist: 'Velcro Strap' }
+      },
+      {
+        id: 'AMZ-SWIM-GOGGLES',
+        marketplace: 'AMAZON',
+        canonicalModelId: 'ANTIFOG-SWIM-GOGGLES',
+        title: 'Anti-Fog UV Protection Swimming Goggles with Case',
+        brand: 'Speedo',
+        category: 'sports',
+        storage: 'Adult',
+        color: 'Smoke Blue',
+        sellingPrice: 499,
+        mrp: 899,
+        rating: 4.6,
+        productUrl: 'https://www.amazon.in/s?k=Speedo+Swimming+Goggles',
+        imageUrl: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=600&q=80',
+        specs: { Lens: 'Anti-Fog + UV', Seal: 'Soft Silicone', Includes: 'Earplugs' }
+      },
+    ];
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'home', // 'home' | 'saved' | 'cart' | 'about' | 'orders'
+      selectedCategory: 'all',
+      searchQuery: '',
+      searchOpen: false,
+      savedIds: [],
+      cart: [], // [{ id, qty }]
+      orders: [], // [{ orderId, fullName, phone, address, payment, itemsCount, total, date, expectedDelivery, statusStep }]
+      checkoutStep: 'cart', // 'cart' | 'address' | 'confirmed'
+      lastOrder: null,
+      user: null,
+      authMode: 'login', // 'login' | 'otp'
+      pendingOtp: null,
+      roboOpen: false,
+      lastLiveSyncTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    // =========================================================================
+    // 4. HELPERS
+    // =========================================================================
+    function formatINR(num) {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0,
+      }).format(num || 0);
+    }
+
+    function getFallbackImg(item) {
+      const text = encodeURIComponent(item?.brand || 'OPERAND');
+      return `https://placehold.co/400x300/eff6ff/1d4ed8?text=${text}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-container');
+      if (!el) return;
+      el.innerHTML = `<div class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700">${msg}</div>`;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('product-detail-modal');
+        closeModal('auth-modal');
+      }
+    });
+
+    // =========================================================================
+    // 5. NAVIGATION & SEARCH
+    // =========================================================================
+    function toggleSearchBox(forceState) {
+      state.searchOpen = typeof forceState === 'boolean' ? forceState : !state.searchOpen;
+      const row = document.getElementById('search-box-row');
+      if (row) {
+        row.classList.toggle('hidden', !state.searchOpen);
+        if (state.searchOpen) {
+          setTimeout(() => {
+            const inp = document.getElementById('global-search-input');
+            if (inp) inp.focus();
+          }, 50);
+        }
+      }
+    }
+
+    function goToHomePage() {
+      state.activeTab = 'home';
+      state.selectedCategory = 'all';
+      state.searchQuery = '';
+      state.searchOpen = false;
+      const row = document.getElementById('search-box-row');
+      if (row) row.classList.add('hidden');
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = '';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectCategory(catId) {
+      state.activeTab = 'home';
+      state.selectedCategory = catId;
+      state.searchQuery = '';
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = '';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      state.activeTab = 'home';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      renderMainWorkspace();
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      state.activeTab = 'home';
+      renderMainWorkspace();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderMainWorkspace();
+    }
+
+    function getFilteredProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return VERIFIED_MARKETPLACE_CATALOG.filter((item) => {
+        if (state.selectedCategory !== 'all' && item.category !== state.selectedCategory) {
+          return false;
+        }
+        if (!q) return true;
+        return `${item.title} ${item.brand} ${item.category} ${item.storage}`.toLowerCase().includes(q);
+      });
+    }
+
+    // Deduplicate by canonicalModelId & imageUrl so the same image never appears twice
+    function getUniqueFrontPageProducts(list) {
+      const seenModels = new Set();
+      const seenImages = new Set();
+      const unique = [];
+      for (const item of list) {
+        const modelKey = item.canonicalModelId || item.id;
+        const imgKey = (item.imageUrl || '').split('?')[0];
+        if (!seenModels.has(modelKey) && (!imgKey || !seenImages.has(imgKey))) {
+          seenModels.add(modelKey);
+          if (imgKey) seenImages.add(imgKey);
+          unique.push(item);
+        }
+      }
+      return unique;
+    }
+
+    // =========================================================================
+    // 6. CART & SAVED
+    // =========================================================================
+    function addToCart(id) {
+      const existing = state.cart.find((c) => c.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id, qty: 1 });
+      state.checkoutStep = 'cart';
+      updateHeaderCounts();
+      showToast('Added to cart!');
+      if (state.activeTab === 'cart') renderMainWorkspace();
+    }
+
+    function changeCartQty(id, delta) {
+      const entry = state.cart.find((c) => c.id === id);
+      if (!entry) return;
+      entry.qty += delta;
+      if (entry.qty <= 0) state.cart = state.cart.filter((c) => c.id !== id);
+      updateHeaderCounts();
+      renderMainWorkspace();
+    }
+
+    function toggleSaved(id) {
+      if (state.savedIds.includes(id)) {
+        state.savedIds = state.savedIds.filter((x) => x !== id);
+        showToast('Removed from saved');
+      } else {
+        state.savedIds.push(id);
+        showToast('Added to saved!');
+      }
+      updateHeaderCounts();
+      renderMainWorkspace();
+    }
+
+    function updateHeaderCounts() {
+      const savedEl = document.getElementById('saved-count');
+      const cartEl = document.getElementById('cart-count');
+      const ordersEl = document.getElementById('orders-count');
+      if (savedEl) savedEl.textContent = String(state.savedIds.length);
+      if (cartEl) cartEl.textContent = String(state.cart.reduce((s, c) => s + c.qty, 0));
+      if (ordersEl) ordersEl.textContent = String(state.orders.length);
+
+      const loginBtn = document.getElementById('nav-login');
+      if (loginBtn) {
+        loginBtn.textContent = state.user ? state.user.name.split(' ')[0] : 'Login';
+      }
+    }
+
+    // =========================================================================
+    // 7. PRODUCT DETAIL MODAL (WITH SIMILAR PRODUCTS)
+    // =========================================================================
+    function openProductDetailModal(itemId) {
+      const prod = VERIFIED_MARKETPLACE_CATALOG.find((p) => p.id === itemId);
+      const modal = document.getElementById('product-detail-modal');
+      if (!prod || !modal) return;
+
+      const sameModel = VERIFIED_MARKETPLACE_CATALOG.filter((p) => p.canonicalModelId === prod.canonicalModelId);
+      const fk = sameModel.find((p) => p.marketplace === 'FLIPKART');
+      const amz = sameModel.find((p) => p.marketplace === 'AMAZON');
+
+      // Strict category-only similar products (NEVER pull from other categories)
+      const seen = new Set([prod.canonicalModelId]);
+      const similar = [];
+      VERIFIED_MARKETPLACE_CATALOG.forEach((p) => {
+        if (similar.length < 4 && p.category === prod.category && !seen.has(p.canonicalModelId)) {
+          seen.add(p.canonicalModelId);
+          similar.push(p);
+        }
+      });
+
+      const discount = prod.mrp > prod.sellingPrice ? Math.round(((prod.mrp - prod.sellingPrice) / prod.mrp) * 100) : 0;
+      const specsHtml = Object.entries(prod.specs || {})
+        .map(([k, v]) => `<div class="flex justify-between gap-2 py-1.5 border-b border-slate-100 text-xs"><span class="text-slate-500 font-semibold">${k}</span><span class="font-bold text-slate-900 text-right">${v}</span></div>`)
+        .join('');
+
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-5 my-auto max-h-[92vh] overflow-y-auto animate-fade-up" onclick="event.stopPropagation()">
+          <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-200 uppercase">${prod.brand} • ${prod.category}</span>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">${prod.title}</h3>
+            </div>
+            <button type="button" onclick="closeModal('product-detail-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black cursor-pointer shrink-0">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center">
+              <img src="${prod.imageUrl}" alt="${prod.title}" onerror="this.onerror=null;this.src='${getFallbackImg(prod)}'" class="w-full max-h-64 object-contain rounded-xl" />
+            </div>
+
+            <div class="md:col-span-7 space-y-3.5">
+              <div class="flex items-baseline gap-2.5">
+                <span class="text-2xl font-black text-slate-900">${formatINR(prod.sellingPrice)}</span>
+                ${discount > 0 ? `<span class="text-xs text-slate-400 line-through">${formatINR(prod.mrp)}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800">${discount}% OFF</span>` : ''}
+              </div>
+
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                <span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-900">★ ${prod.rating} Rating</span>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-100 font-bold text-slate-700">${prod.storage}</span>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-100 font-bold text-slate-700">${prod.color}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${fk ? `<a href="${fk.productUrl}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-blue-50 border border-blue-200 hover:bg-blue-100 flex items-center justify-between"><div><div class="text-[10px] font-black text-blue-700">FLIPKART</div><div class="text-sm font-black text-slate-900">${formatINR(fk.sellingPrice)}</div></div><span class="text-xs font-bold text-blue-700">Open →</span></a>` : ''}
+                ${amz ? `<a href="${amz.productUrl}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-between"><div><div class="text-[10px] font-black text-amber-300">AMAZON.IN</div><div class="text-sm font-black">${formatINR(amz.sellingPrice)}</div></div><span class="text-xs font-bold text-amber-300">Open →</span></a>` : ''}
+              </div>
+
+              <div class="flex gap-2">
+                <button type="button" onclick="addToCart('${prod.id}')" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">+ Add to Cart</button>
+                <button type="button" onclick="toggleSaved('${prod.id}')" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-rose-50 text-xs font-bold text-slate-700 cursor-pointer">Save</button>
+              </div>
+
+              <div class="pt-1">
+                <div class="text-[11px] font-black uppercase text-slate-500 mb-1">Product Specifications</div>
+                <div class="bg-slate-50 rounded-xl px-3 py-1 border border-slate-100">${specsHtml}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 space-y-2.5">
+            <div class="text-xs font-black text-slate-900 uppercase">Similar Products</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${similar.map((s) => `
+                <button type="button" onclick="openProductDetailModal('${s.id}')" class="text-left p-2.5 rounded-2xl border border-slate-200 hover:border-blue-400 bg-white transition-all cursor-pointer space-y-1.5">
+                  <div class="h-24 w-full bg-slate-50 rounded-xl p-1.5 flex items-center justify-center">
+                    <img src="${s.imageUrl}" alt="${s.title}" onerror="this.onerror=null;this.src='${getFallbackImg(s)}'" class="max-h-full max-w-full object-contain rounded-lg" />
+                  </div>
+                  <div class="text-[11px] font-bold text-slate-900 line-clamp-2">${s.title}</div>
+                  <div class="text-xs font-black text-blue-700">${formatINR(s.sellingPrice)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. REALISTIC LOGIN / ACCOUNT MODAL
+    // =========================================================================
+    function openAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      if (!modal) return;
+
+      if (state.user) {
+        modal.innerHTML = `
+          <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-fade-up" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="text-base font-black text-slate-900">Your Account</h3>
+              <button type="button" onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div class="w-11 h-11 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-sm">${state.user.name.slice(0, 2).toUpperCase()}</div>
+              <div>
+                <div class="text-sm font-black text-slate-900">${state.user.name}</div>
+                <div class="text-xs text-slate-500">${state.user.phone || state.user.email}</div>
+              </div>
+            </div>
+            <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-black cursor-pointer">Sign Out</button>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        return;
+      }
+
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-fade-up" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-base font-black text-slate-900">Sign In to OPERAND</h3>
+            <button type="button" onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+          </div>
+          <form onsubmit="submitAuth(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+              <input id="auth-name" type="text" required placeholder="e.g., Nitesh Rawat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number</label>
+              <input id="auth-phone" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+              <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+            </div>
+            <div id="otp-section" class="hidden space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700">Enter 4-Digit OTP <span id="otp-hint" class="text-emerald-700 font-black"></span></label>
+              <input id="auth-otp" type="text" maxlength="4" placeholder="Enter OTP" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-xs font-black tracking-widest focus:outline-none" />
+            </div>
+            <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">Send OTP &amp; Continue</button>
+          </form>
+        </div>
+      `;
+      state.pendingOtp = null;
+      modal.classList.remove('hidden');
+    }
+
+    function submitAuth(e) {
+      e.preventDefault();
+      const name = document.getElementById('auth-name').value.trim();
+      const phone = document.getElementById('auth-phone').value.trim();
+      const email = document.getElementById('auth-email').value.trim();
+      if (!name || phone.length !== 10 || !email) {
+        showToast('Please enter a valid name, 10-digit mobile, and email.');
+        return;
+      }
+
+      if (!state.pendingOtp) {
+        state.pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('otp-section').classList.remove('hidden');
+        document.getElementById('otp-hint').textContent = `(Demo OTP: ${state.pendingOtp})`;
+        document.getElementById('auth-submit-btn').textContent = 'Verify OTP & Sign In';
+        showToast(`OTP sent to +91 ${phone}: ${state.pendingOtp}`);
+        return;
+      }
+
+      const entered = document.getElementById('auth-otp').value.trim();
+      if (entered !== state.pendingOtp) {
+        showToast('Invalid OTP. Please try again.');
+        return;
+      }
+
+      state.user = { name, phone, email };
+      state.pendingOtp = null;
+      updateHeaderCounts();
+      closeModal('auth-modal');
+      showToast(`Signed in as ${name}!`);
+    }
+
+    function logoutUser() {
+      state.user = null;
+      updateHeaderCounts();
+      closeModal('auth-modal');
+      showToast('Signed out successfully.');
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('co-name').value.trim();
+      const phone = document.getElementById('co-phone').value.trim();
+      const address = document.getElementById('co-address').value.trim();
+      const city = document.getElementById('co-city').value.trim();
+      const pincode = document.getElementById('co-pin').value.trim();
+      const payment = document.getElementById('co-payment').value;
+
+      if (!fullName || phone.length !== 10 || !address || !city || pincode.length !== 6) {
+        showToast('Please complete all delivery details accurately.');
+        return;
+      }
+
+      const rows = state.cart.map((c) => {
+        const prod = VERIFIED_MARKETPLACE_CATALOG.find((p) => p.id === c.id);
+        return prod ? { ...prod, qty: c.qty } : null;
+      }).filter(Boolean);
+      const total = rows.reduce((s, r) => s + r.sellingPrice * r.qty, 0);
+      const deliveryDateObj = new Date();
+      deliveryDateObj.setDate(deliveryDateObj.getDate() + 3);
+      const expectedDelivery = deliveryDateObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+      const newOrder = {
+        orderId: `ORD-${Date.now().toString().slice(-6)}`,
+        fullName,
+        phone,
+        address: `${address}, ${city} - ${pincode}`,
+        payment,
+        itemsCount: rows.reduce((s, r) => s + r.qty, 0),
+        total,
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        expectedDelivery,
+        statusStep: 1, // 0: Placed, 1: Packed, 2: Shipped, 3: Out for Delivery, 4: Delivered
+      };
+
+      state.lastOrder = newOrder;
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.checkoutStep = 'confirmed';
+      updateHeaderCounts();
+      renderMainWorkspace();
+      showToast('Order Confirmed Successfully!');
+    }
+
+    // =========================================================================
+    // 9. RENDERERS
+    // =========================================================================
+    function renderHorizontalCategories() {
+      const container = document.getElementById('horizontal-categories');
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.selectedCategory === cat.id && state.activeTab === 'home';
+        return `<button type="button" onclick="selectCategory('${cat.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'}">${cat.emoji} ${cat.label}</button>`;
+      }).join('');
+    }
+
+    function renderProductCard(item) {
+      const isSaved = state.savedIds.includes(item.id);
+      const discount = item.mrp > item.sellingPrice ? Math.round(((item.mrp - item.sellingPrice) / item.mrp) * 100) : 0;
+      const isFk = item.marketplace === 'FLIPKART';
+      return `
+        <div class="deal-card-hover bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div onclick="openProductDetailModal('${item.id}')" class="relative h-44 bg-slate-50 p-3 flex items-center justify-center cursor-pointer">
+            <img src="${item.imageUrl}" alt="${item.title}" onerror="this.onerror=null;this.src='${getFallbackImg(item)}'" class="max-h-full max-w-full object-contain rounded-lg" loading="lazy" />
+            ${discount > 0 ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">${discount}% OFF</span>` : ''}
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isFk ? 'bg-blue-100 text-blue-800' : 'bg-slate-900 text-amber-300'}">${isFk ? 'Flipkart' : 'Amazon'}</span>
+            <button type="button" onclick="event.stopPropagation(); toggleSaved('${item.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 border border-slate-200 flex items-center justify-center text-xs cursor-pointer">${isSaved ? '❤️' : '🤍'}</button>
+          </div>
+          <div class="p-3 flex flex-col flex-1 justify-between gap-2">
+            <div>
+              <h3 onclick="openProductDetailModal('${item.id}')" class="text-xs font-bold text-slate-900 line-clamp-2 cursor-pointer hover:text-blue-700">${item.title}</h3>
+              <div class="flex items-center gap-2 mt-1.5">
+                <span class="text-sm font-black text-slate-900">${formatINR(item.sellingPrice)}</span>
+                ${discount > 0 ? `<span class="text-[11px] text-slate-400 line-through">${formatINR(item.mrp)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-amber-600 font-bold mt-0.5">★ ${item.rating} • ${item.storage}</div>
+            </div>
+            <div class="flex gap-1.5 pt-1">
+              <button type="button" onclick="addToCart('${item.id}')" class="flex-1 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-[11px] font-black cursor-pointer">+ Cart</button>
+              <button type="button" onclick="openProductDetailModal('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-bold cursor-pointer">Details</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMainWorkspace() {
+      const main = document.getElementById('main-workspace');
+      if (!main) return;
+
+      if (state.activeTab === 'orders') {
+        const steps = ['Order Placed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'];
+        main.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-slate-900">My Orders &amp; Live Tracking (${state.orders.length})</h2>
+            <button type="button" onclick="goToHomePage()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Continue Shopping</button>
+          </div>
+          ${state.orders.length === 0 ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">You have not placed any orders yet. Add items to your cart to place your first order!</div>` : `
+            <div class="space-y-4">
+              ${state.orders.map((o) => `
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-up">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black uppercase">Expected: ${o.expectedDelivery}</span>
+                      <div class="text-sm font-black text-slate-900 mt-1">Order #${o.orderId}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-xs text-slate-500 font-semibold">${o.itemsCount} Item(s) • ${o.payment}</div>
+                      <div class="text-base font-black text-blue-700">${formatINR(o.total)}</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-5 gap-1.5 text-center pt-1">
+                    ${steps.map((label, idx) => `
+                      <div class="space-y-1.5">
+                        <div class="mx-auto w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${idx <= o.statusStep ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'}">${idx <= o.statusStep ? '✓' : idx + 1}</div>
+                        <div class="text-[10px] font-bold ${idx <= o.statusStep ? 'text-emerald-700' : 'text-slate-400'} leading-tight">${label}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 text-xs flex flex-wrap justify-between gap-2">
+                    <span class="text-slate-600"><strong class="text-slate-900">Delivering to:</strong> ${o.fullName} (+91 ${o.phone}) — ${o.address}</span>
+                    <span class="font-bold text-emerald-700">Status: ${steps[o.statusStep]} (Hub: Jaipur)</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'about') {
+        main.innerHTML = `
+          <section class="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 animate-fade-up">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-black uppercase">About OPERAND • BETA X Project</span>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Smart Price Comparison — Built for BETA X</h1>
+              </div>
+              <button type="button" onclick="goToHomePage()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer shrink-0">Back Home</button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-1">
+                <h2 class="text-xs font-black uppercase tracking-wider text-blue-700">Why This Site Was Built</h2>
+                <p>Online shoppers often overpay simply because they do not check both <strong>Flipkart</strong> and <strong>Amazon India</strong> before buying. <strong>OPERAND</strong> solves this problem by bringing both marketplaces together in one fast, clean platform so you always find the lowest price first.</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-1">
+                <h2 class="text-xs font-black uppercase tracking-wider text-blue-700">How It Works</h2>
+                <p>Search any product or browse across 8 categories. OPERAND automatically ranks deals from <strong>#1 (Lowest Price)</strong> upward, displays key specifications and similar items in the same category, lets you save favorites, and provides a complete cart, checkout, and <strong>My Orders</strong> tracking experience.</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-1">
+                <h2 class="text-xs font-black uppercase tracking-wider text-blue-700">When &amp; Where to Use It</h2>
+                <p>Use OPERAND anytime you plan to buy electronics, fashion, beauty essentials, toys, groceries, books, sports gear, or home products. It works smoothly on both mobile and desktop browsers—helping you save time and money before placing every order.</p>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-900 to-blue-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl font-black shrink-0">NR</div>
+              <div class="text-center sm:text-left">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Project Developer • Assigned by BETA X</div>
+                <div class="text-lg font-black">Nitesh Rawat</div>
+                <div class="text-xs text-sky-100 mt-0.5">This project was assigned by <strong>BETA X</strong> and independently designed, built, and delivered by <strong>Nitesh Rawat</strong>.</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-lg font-black text-blue-700">80+</div>
+                <div class="text-xs font-bold text-slate-600">Unique Products</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-lg font-black text-emerald-700">BETA X</div>
+                <div class="text-xs font-bold text-slate-600">Project Client</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-lg font-black text-amber-600">Live Rank #1</div>
+                <div class="text-xs font-bold text-slate-600">Lowest Price First</div>
+              </div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'saved') {
+        const items = VERIFIED_MARKETPLACE_CATALOG.filter((p) => state.savedIds.includes(p.id));
+        main.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-slate-900">Saved Products (${items.length})</h2>
+            <button type="button" onclick="goToHomePage()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Back Home</button>
+          </div>
+          ${items.length === 0 ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No saved products yet.</div>` : `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5">${items.map(renderProductCard).join('')}</div>`}
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'cart') {
+        if (state.checkoutStep === 'confirmed' && state.lastOrder) {
+          const o = state.lastOrder;
+          main.innerHTML = `
+            <section class="max-w-xl mx-auto bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm text-center space-y-4 animate-fade-up">
+              <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-black">✓</div>
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black uppercase">Order Confirmed</span>
+                <h2 class="text-xl font-black text-slate-900 mt-2">Thank You, ${o.fullName}!</h2>
+                <p class="text-xs text-slate-500 mt-1">Your order <strong>#${o.orderId}</strong> has been placed successfully on ${o.date}.</p>
+                <p class="text-xs font-black text-emerald-700 mt-1">Estimated Delivery: ${o.expectedDelivery}</p>
+              </div>
+              <div class="text-left bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Mobile Number</span><span class="font-bold text-slate-900">+91 ${o.phone}</span></div>
+                <div class="flex justify-between gap-4"><span class="text-slate-500 font-semibold shrink-0">Delivery Address</span><span class="font-bold text-slate-900 text-right">${o.address}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Payment Method</span><span class="font-bold text-slate-900">${o.payment}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Total Items</span><span class="font-bold text-slate-900">${o.itemsCount}</span></div>
+                <div class="flex justify-between pt-2 border-t border-slate-200"><span class="font-black text-slate-900">Amount Payable</span><span class="font-black text-emerald-700 text-sm">${formatINR(o.total)}</span></div>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2.5">
+                <button type="button" onclick="state.checkoutStep='cart'; setActiveTab('orders');" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">Track in My Orders</button>
+                <button type="button" onclick="state.checkoutStep='cart'; goToHomePage();" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">Continue Shopping</button>
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        const rows = state.cart.map((c) => {
+          const prod = VERIFIED_MARKETPLACE_CATALOG.find((p) => p.id === c.id);
+          return prod ? { ...prod, qty: c.qty } : null;
+        }).filter(Boolean);
+        const total = rows.reduce((s, r) => s + r.sellingPrice * r.qty, 0);
+
+        if (state.checkoutStep === 'address' && rows.length > 0) {
+          main.innerHTML = `
+            <div class="max-w-2xl mx-auto space-y-4 animate-fade-up">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-black text-slate-900">Delivery &amp; Payment Checkout</h2>
+                <button type="button" onclick="state.checkoutStep='cart'; renderMainWorkspace();" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">← Back to Cart</button>
+              </div>
+              <form onsubmit="placeOrder(event)" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                    <input id="co-name" type="text" required value="${state.user?.name || ''}" placeholder="Enter full name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number</label>
+                    <input id="co-phone" type="tel" required pattern="[0-9]{10}" maxlength="10" value="${state.user?.phone || ''}" placeholder="10-digit mobile number" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Full Delivery Address</label>
+                  <textarea id="co-address" required rows="2" placeholder="House No., Street, Area, Landmark" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">City / District</label>
+                    <input id="co-city" type="text" required placeholder="e.g., Jaipur" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code</label>
+                    <input id="co-pin" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-500" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Payment Method</label>
+                  <select id="co-payment" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-blue-500">
+                    <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+                    <option value="UPI (Google Pay / PhonePe / Paytm)">UPI (Google Pay / PhonePe / Paytm)</option>
+                    <option value="Credit / Debit Card">Credit / Debit Card</option>
+                  </select>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-[11px] font-semibold text-slate-500">Total Payable</div>
+                    <div class="text-lg font-black text-slate-900">${formatINR(total)}</div>
+                  </div>
+                  <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">Confirm Order ✓</button>
+                </div>
+              </form>
+            </div>
+          `;
+          return;
+        }
+
+        main.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-slate-900">Your Shopping Cart</h2>
+            <button type="button" onclick="goToHomePage()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Add More</button>
+          </div>
+          ${rows.length === 0 ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Your cart is empty.</div>` : `
+            <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+              ${rows.map((r) => `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <img src="${r.imageUrl}" onerror="this.onerror=null;this.src='${getFallbackImg(r)}'" class="w-14 h-14 object-contain rounded-xl border border-slate-200 p-1" />
+                    <div>
+                      <div class="text-xs sm:text-sm font-bold text-slate-900">${r.title}</div>
+                      <div class="text-xs font-black text-blue-700">${formatINR(r.sellingPrice)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="changeCartQty('${r.id}', -1)" class="w-7 h-7 rounded-lg border border-slate-200 font-bold cursor-pointer">-</button>
+                    <span class="text-xs font-black w-5 text-center">${r.qty}</span>
+                    <button type="button" onclick="changeCartQty('${r.id}', 1)" class="w-7 h-7 rounded-lg border border-slate-200 font-bold cursor-pointer">+</button>
+                  </div>
+                </div>
+              `).join('')}
+              <div class="p-4 flex items-center justify-between bg-slate-50">
+                <span class="text-sm font-black text-slate-900">Subtotal: ${formatINR(total)}</span>
+                <button type="button" onclick="state.checkoutStep='address'; renderMainWorkspace();" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">Proceed to Checkout →</button>
+              </div>
+            </div>
+          `}
+        `;
+        return;
+      }
+
+      // HOME / SEARCH VIEW
+      const isSearching = state.searchQuery.trim().length > 0;
+      const filtered = getFilteredProducts();
+      const APPLE_SHOWCASE_IDS = ['FK-IP18-256', 'FK-AWU2-TIT', 'AMZ-MBA-M4', 'FK-AIRPODS-PRO3', 'AMZ-IPAD-PRO'];
+      const FRONT_TILES = [
+        { cat: 'electronics', title: 'Top Smartphones', sub: 'Compare Live', img: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=500&q=80' },
+        { cat: 'toys', title: 'Toys & Kids', sub: 'Teddy, Cycle & Scooter', img: 'https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=500&q=80' },
+        { cat: 'fashion', title: 'Trending Fashion', sub: 'Shirts, Shoes & Caps', img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80' },
+        { cat: 'beauty', title: 'Beauty & Care', sub: 'Face & Body Wash', img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=500&q=80' },
+      ];
+      const showcaseModelSet = new Set(
+        APPLE_SHOWCASE_IDS.map((id) => VERIFIED_MARKETPLACE_CATALOG.find((p) => p.id === id)?.canonicalModelId).filter(Boolean)
+      );
+      const excludedImageBaseSet = new Set(
+        FRONT_TILES.map((t) => t.img.split('?')[0])
+      );
+      const uniqueDeals = isSearching ? filtered : getUniqueFrontPageProducts(filtered);
+      // Exclude both Apple Showcase models AND Row 1 tile images from Top Deals so no image repeats on the home page
+      const displayCards = (!isSearching && state.selectedCategory === 'all')
+        ? uniqueDeals.filter((p) => {
+            const imgBase = (p.imageUrl || '').split('?')[0];
+            return !showcaseModelSet.has(p.canonicalModelId) && !excludedImageBaseSet.has(imgBase);
+          })
+        : uniqueDeals;
+      const ranked = [...filtered].sort((a, b) => a.sellingPrice - b.sellingPrice);
+
+      const frontShowcase = !isSearching && state.selectedCategory === 'all' ? `
+        <!-- App Intro Strip -->
+        <section class="rounded-2xl bg-gradient-to-r from-blue-600 via-blue-700 to-sky-600 text-white px-4 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm animate-fade-up">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-black uppercase tracking-wider shrink-0">BETA X</span>
+            <p class="text-xs sm:text-[13px] font-semibold leading-snug">
+              <strong class="font-black">OPERAND</strong> — Compare live prices across <strong class="text-amber-300">Flipkart &amp; Amazon India</strong> in one click and save on every order.
+            </p>
+          </div>
+          <button type="button" onclick="toggleSearchBox(true); window.scrollTo({top:0, behavior:'smooth'});" class="px-3 py-1 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-[11px] font-black cursor-pointer shrink-0">Compare Now →</button>
+        </section>
+
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 animate-fade-up">
+          ${FRONT_TILES.map((tile) => `
+            <button type="button" onclick="selectCategory('${tile.cat}')" class="group relative h-24 sm:h-28 rounded-2xl overflow-hidden border border-slate-200 shadow-xs text-left cursor-pointer">
+              <img src="${tile.img}" alt="${tile.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/25 to-transparent p-2.5 flex flex-col justify-end">
+                <span class="text-xs sm:text-sm font-black text-white leading-tight">${tile.title}</span>
+                <span class="text-[10px] font-bold text-amber-300">${tile.sub} →</span>
+              </div>
+            </button>
+          `).join('')}
+        </section>
+
+        <!-- Dedicated Apple Products Showcase (White Theme, Compact Inline Header) -->
+        <section class="bg-white rounded-3xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200 shadow-sm space-y-2 animate-fade-up">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-black text-slate-900 leading-none">Apple Store Picks</h2>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Official Showcase</span>
+            </div>
+            <button type="button" onclick="selectCategory('electronics')" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-bold cursor-pointer shrink-0">View All →</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            ${APPLE_SHOWCASE_IDS.map((id) => {
+              const ap = VERIFIED_MARKETPLACE_CATALOG.find((p) => p.id === id);
+              if (!ap) return '';
+              return `
+                <button type="button" onclick="openProductDetailModal('${ap.id}')" class="group bg-slate-50 hover:bg-white border border-slate-200 hover:border-blue-400 rounded-2xl p-2 text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 shadow-xs">
+                  <div class="h-24 w-full bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden border border-slate-100">
+                    <img src="${ap.imageUrl}" alt="${ap.title}" onerror="this.onerror=null;this.src='${getFallbackImg(ap)}'" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300" />
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-bold text-slate-900 line-clamp-1">${ap.title.replace('Apple ', '')}</div>
+                    <div class="text-xs font-black text-blue-700 mt-0.5">${formatINR(ap.sellingPrice)}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      ` : '';
+
+      const bottomBanner = !isSearching && state.selectedCategory === 'all' ? `
+        <section class="rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-blue-900 to-sky-800 text-white p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+          <div class="space-y-2 max-w-lg">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-black uppercase text-sky-200">Live Price Engine</span>
+            <h2 class="text-xl sm:text-2xl font-black">Compare Real-Time Prices Before You Buy</h2>
+            <p class="text-xs text-sky-100">Search any product above to instantly see Rank #1 (Lowest Price) across Flipkart and Amazon.in.</p>
+          </div>
+          <button type="button" onclick="toggleSearchBox(true); window.scrollTo({top:0, behavior:'smooth'});" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer shrink-0">Search Now ↑</button>
+        </section>
+      ` : '';
+
+      const rankSection = isSearching && ranked.length > 0 ? `
+        <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs animate-fade-up">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-xs sm:text-sm font-black text-slate-900">Real-Time Rank #1 / #2 Comparison (Flipkart vs Amazon.in)</h2>
+            <span class="text-[11px] font-bold text-emerald-700">Lowest Price First</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                  <th class="py-2.5 px-4">Rank</th>
+                  <th class="py-2.5 px-4">Store</th>
+                  <th class="py-2.5 px-4">Product</th>
+                  <th class="py-2.5 px-4">Price</th>
+                  <th class="py-2.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${ranked.map((r, i) => `
+                  <tr class="${i === 0 ? 'bg-emerald-50/70' : 'hover:bg-slate-50'}">
+                    <td class="py-2.5 px-4 font-black text-blue-700">#${i + 1}</td>
+                    <td class="py-2.5 px-4 font-extrabold">${r.marketplace === 'FLIPKART' ? 'Flipkart' : 'Amazon'}</td>
+                    <td class="py-2.5 px-4 font-bold text-slate-900 cursor-pointer hover:text-blue-700" onclick="openProductDetailModal('${r.id}')">${r.title}</td>
+                    <td class="py-2.5 px-4 font-black">${formatINR(r.sellingPrice)} ${i === 0 ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px]">BEST</span>' : ''}</td>
+                    <td class="py-2.5 px-4 text-right"><a href="${r.productUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">Open</a></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ` : '';
+
+      main.innerHTML = `
+        ${frontShowcase}
+        ${rankSection}
+        <section class="space-y-2 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-black text-slate-900">${isSearching ? `Results for "${state.searchQuery}"` : 'Top Deals — Click any item to view details & similar products'}</h2>
+            <span class="text-[11px] font-bold text-blue-600">${displayCards.length} Products</span>
+          </div>
+          ${displayCards.length === 0 ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No products found. Try another search term.</div>` : `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-6 gap-2.5">${displayCards.map(renderProductCard).join('')}</div>`}
+        </section>
+        ${bottomBanner}
+      `;
+    }
+
+    function renderFloatingRobo() {
+      const root = document.getElementById('floating-robo-root');
+      if (!root) return;
+      root.innerHTML = `
+        ${state.roboOpen ? `
+          <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 w-60 space-y-2 animate-fade-up">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="text-xs font-black text-slate-900">🤖 OPERAND Helper</span>
+              <button type="button" onclick="state.roboOpen=false; renderFloatingRobo();" class="text-xs text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${CATEGORIES.slice(1).map((c) => `<button type="button" onclick="state.roboOpen=false; selectCategory('${c.id}'); renderFloatingRobo();" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-[11px] font-bold text-slate-700 cursor-pointer">${c.emoji} ${c.label}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <button type="button" onclick="state.roboOpen=!state.roboOpen; renderFloatingRobo();" class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xl border-2 border-white flex items-center justify-center text-2xl hover:scale-105 transition-transform cursor-pointer" title="OPERAND Robo">🤖</button>
+      `;
+    }
+
+    function renderAll() {
+      updateHeaderCounts();
+      renderHorizontalCategories();
+      renderMainWorkspace();
+      renderFloatingRobo();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
